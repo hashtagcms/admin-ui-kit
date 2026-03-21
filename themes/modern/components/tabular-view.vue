@@ -635,9 +635,9 @@ const getActualValue = (row, forKey, fields) => {
   
   // Format Dates
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) {
-    const date = new Date(value);
-    if (!isNaN(date.getTime())) {
-      value = date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    const myDate = new Date(value);
+    if (!isNaN(myDate.getTime())) {
+      value = myDate.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     }
   }
 

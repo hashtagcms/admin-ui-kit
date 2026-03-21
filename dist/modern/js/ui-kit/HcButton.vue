@@ -5,7 +5,7 @@
     :href="tag === 'a' ? href : null"
     :class="[classes, isSquare ? 'p-0' : '']"
     :disabled="tag === 'button' ? (disabled || loading) : null"
-    @click="$emit('click', $event)"
+    v-bind="$attrs"
   >
     <span v-if="loading" class="mr-2">
       <svg class="animate-spin h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -66,7 +66,6 @@ export default {
     showLabelOnLoading: { type: Boolean, default: true },
     active: { type: Boolean, default: false }
   },
-  emits: ['click'],
   computed: {
     tag() {
         return this.as === 'a' ? 'a' : 'button';

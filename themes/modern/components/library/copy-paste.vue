@@ -8,7 +8,8 @@
       size="md"
       icon="fa fa-copy"
       title="Copy Configuration"
-      @click="copyNow"
+      type="button"
+      @click.stop.prevent="copyNow"
     />
     <hc-button
       v-if="showPaste"
@@ -17,7 +18,8 @@
       size="md"
       icon="fa fa-paste"
       title="Paste Configuration"
-      @click="pasteNow"
+      type="button"
+      @click.stop.prevent="pasteNow"
     />
   </div>
 </template>
@@ -62,10 +64,6 @@ const spinnerCss = ["fa-spinner", "fa-pulse", "fa-fw"];
 
 const ignoreFields = computed(() => SafeJsonParse(props.dataIgnoreFields, defaultIgnoreFields));
 
-const autoInit = computed(() => {
-  return props.dataCopyPasteAutoInit === undefined || props.dataCopyPasteAutoInit?.toString() === "true";
-});
-
 const showCopy = computed(() => {
   return props.dataShowCopy === undefined || props.dataShowCopy.toString() === "true";
 });
@@ -81,30 +79,6 @@ const form = computed(() => {
   }
   return document;
 });
-
-const pasteElement = computed(() => {
-  if (typeof props.dataPasteElement !== "undefined") {
-    return document.getElementById(props.dataPasteElement);
-  }
-  // Default to first text input if auto-init is on
-  return form.value.querySelectorAll?.("input[type='text'], input:not([type])")[0];
-});
-
-onMounted(() => {
-  if (autoInit.value) {
-    initAutoPaste();
-  }
-});
-
-const initAutoPaste = () => {
-  if (pasteElement.value) {
-    pasteElement.value.addEventListener("blur", (e) => {
-      if (IsJson(e.target.value)) {
-        pasteNow();
-      }
-    });
-  }
-};
 
 /**
  * Copy form data to clipboard
@@ -145,7 +119,11 @@ const copyNow = () => {
 /**
  * Paste data and fill form
  */
-const pasteNow = (cb) => {
+const pasteNow = (e, cb) => {
+  if (e && typeof e.preventDefault === 'function') {
+    e.preventDefault();
+  }
+
   PasteFromClipboard()
     .then((res) => {
       if (!res) {
@@ -207,16 +185,19 @@ const fillData = (data) => {
         }
 
         // Trigger events so Vue/other listeners pick up the change
+        /*
         if (changed) {
           el.dispatchEvent(new Event('input', { bubbles: true }));
           el.dispatchEvent(new Event('change', { bubbles: true }));
           highlightElement(el);
-        }
+        }      
+        */
       });
     } catch (e) {
       console.warn(`Could not fill field: ${key}`, e);
-    }
+    }    
   });
+  
 };
 
 /**

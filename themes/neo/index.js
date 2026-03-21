@@ -149,6 +149,9 @@ const HashtagCmsAdminUI = {
     TabularViewActions
 };
 
+// Deprecated theme warning
+console.warn("%cHashtagCMS: Neo theme is deprecated. Please consider switching to the Modern theme for the latest features and improved UI.", "color: orange; font-weight: bold;");
+
 // Global exposure
 if (typeof window !== 'undefined') {
     window.HashtagCmsAdminUI = HashtagCmsAdminUI;

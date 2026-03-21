@@ -5,7 +5,7 @@
     class="btn btn-outline-secondary"
     title="Copy"
     type="button"
-    @click="copyNow()"
+    @click.stop.prevent="copyNow()"
   >
     <i aria-hidden="true" class="fa fa-copy"></i>
   </button>
@@ -15,7 +15,7 @@
     class="btn btn-outline-secondary"
     title="Paste"
     type="button"
-    @click="pasteNow()"
+    @click.stop.prevent="pasteNow()"
   >
     <i aria-hidden="true" class="fa fa-paste"></i>
   </button>
@@ -59,9 +59,6 @@ const ignoreFields = ref(
 );
 const copyKey = ref("cms_copy_data");
 const backURL = ref(props.dataBackUrl || "");
-const autoInit = ref(
-  props.dataCopyPasteAutoInit === undefined || props.dataCopyPasteAutoInit?.toString() === "true"
-);
 const showCopy = ref(props.dataShowCopy === undefined || props.dataShowCopy.toString() === "true");
 const showPaste = ref(props.dataShowPaste === undefined || props.dataShowPaste.toString() === "true");
 
@@ -86,19 +83,22 @@ const pasteElement = computed(() => {
   return holder;
 });
 
-// Methods
 const fillData = (data) => {
   const f = form.value;
   if (data) {
     for (const i in data) {
       try {
         const ele = f[i] || document.getElementById(i);
+        if (!ele) continue;
         const val = data[i];
         if (ele.type === "checkbox" || ele.type === "radio") {
           ele.checked = val;
         } else {
           ele.value = val;
         }
+        // Trigger event for Vue reactivity
+        ele.dispatchEvent(new Event('input', { bubbles: true }));
+        ele.dispatchEvent(new Event('change', { bubbles: true }));
       } catch (e) {
         console.info(`unable to set value @ ${i}`);
       }
@@ -106,7 +106,12 @@ const fillData = (data) => {
   }
 };
 
-const pasteNow = (cb) => {
+const pasteNow = (e, cb) => {
+  
+  if (e && typeof e.preventDefault === 'function') {
+    e.preventDefault();
+  }
+
   PasteFromClipboard()
     .then((res) => {
       if (IsJson(res)) {
@@ -124,13 +129,7 @@ const pasteNow = (cb) => {
 };
 
 const init = () => {
-  if (pasteElement.value) {
-    pasteElement.value.addEventListener("blur", function () {
-      if (IsJson(this.value)) {
-        pasteNow();
-      }
-    });
-  }
+    // Deprecated: Auto-paste on blur is removed to prevent unexpected focus/refresh issues
 };
 
 const copyNow = () => {

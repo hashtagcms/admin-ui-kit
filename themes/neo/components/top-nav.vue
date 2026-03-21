@@ -1,4 +1,7 @@
 <template>
+  <div class="alert alert-warning border-0 rounded-0 m-0 py-1 text-center small" role="alert">
+    <strong>Deprecated:</strong> This theme (Neo) is deprecated. Please switch to the <strong>Modern</strong> theme for updated features and better experience.
+  </div>
   <nav class="navbar navbar-expand-lg bg-light border-bottom">
     <div class="container-fluid">
       <a class="navbar-brand" href="/" target="_blank"

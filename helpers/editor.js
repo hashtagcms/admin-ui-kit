@@ -3,7 +3,8 @@ import { CleanForUrl } from "./common";
 
 export const EditorHelper = (function () {
   let makeRichEditor = (selector, settings) => {
-    selector = document.querySelector(selector);
+    selector = document.querySelector(selector);     
+    if(!selector) return;
     let defaultSettings = {
       selector: "#" + selector.id,
       height: 500,
