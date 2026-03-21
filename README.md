@@ -8,7 +8,7 @@ Everything is bundled into a single NPM package for easier consumption.
 
 | Package                                     | Description                                                 | Version |
 | :------------------------------------------ | :---------------------------------------------------------- | :------ |
-| **[`@hashtagcms/admin-ui-kit`](./packages)** | Unified Library containing Themes (Neo/Modern) and Helpers. | `1.0.9` |
+| **[`@hashtagcms/admin-ui-kit`](./packages)** | Unified Library containing Themes (Neo/Modern) and Helpers. | `2.0.x` |
 
 _Note: The package is structured as a monorepo with specialized themes in `packages/themes` and shared logic in `packages/helpers`._
 
