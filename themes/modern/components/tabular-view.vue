@@ -405,12 +405,22 @@ const hasAction = (actionName) => {
  * @returns {boolean} True if the user has the permission.
  */
 const can = (rights) => {
+    const coreActions = ["add", "edit", "delete", "approve", "read"];
     const isSpecialAction = ["add", "edit", "approve"].includes(rights);
-    // User requested: if user has only one right. should be able add/edit/approve.
+    
+    // Special case: if user has only one right (and it's not 'read'), allow add/edit/approve
     if (userRightsSet.size === 1 && !userRightsSet.has('read') && isSpecialAction) {
         return true;
     }
-  return userRightsSet.has(rights);
+
+    // If it's a standard core action, strictly check the permission set
+    if (coreActions.includes(rights)) {
+        return userRightsSet.has(rights);
+    }
+
+    // For any custom actions (like 'active', 'publish', etc.), allow it in the UI 
+    // and let the backend handle the final authorization check.
+    return true;
 };
 
 /**
@@ -608,7 +618,6 @@ const renderActionLink = (row, forKey, actionAlias) => {
       const extraCss = " text-blue-500 hover:text-blue-800 decoration-blue-200 decoration-2 transition-colors cursor-pointer";
       return `<a class="js_action js_ajax${extraCss}" data-info="${props.dataControllerName}" data-editable="false" data-value="${status}" data-rowid="${row.id}" data-action="showinfo" title="View Details" href="javascript:void(0)">${iconOrValue}</a>`;
     }
-    
     return iconOrValue;
   }
 
