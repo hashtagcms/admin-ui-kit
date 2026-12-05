@@ -8,8 +8,8 @@ const packageJson = require("./package.json");
 
 // 1. Dynamic Theme Discovery
 const themesDir = path.resolve(__dirname, "themes");
-const discoveredThemes = fs.readdirSync(themesDir).filter(f => 
-    fs.statSync(path.join(themesDir, f)).isDirectory()
+const discoveredThemes = fs.readdirSync(themesDir).filter(f =>
+  fs.statSync(path.join(themesDir, f)).isDirectory()
 );
 
 // 2. Configuration Setup
@@ -17,7 +17,7 @@ const THEME_ALIASES = {};
 const TAILWIND_CONTENT_PATHS = [];
 const SASS_INCLUDE_PATHS = [path.resolve(__dirname, "node_modules")];
 const ENTRIES = {
-    'admin-ui-kit': "./themes/neo/index.js" // Main legacy entry (Neo as default)
+  'admin-ui-kit': "./themes/neo/index.js" // Main legacy entry (Neo as default)
 };
 
 // Static Asset Sources
@@ -29,70 +29,70 @@ const commonFontsDir = path.resolve(__dirname, "common/fonts");
 const copyPatterns = [];
 
 discoveredThemes.forEach(theme => {
-    const themeRoot = path.resolve(themesDir, theme);
-    const themeStaticDir = path.resolve(themesDir, theme, 'static');
-    
-    // Aliases: @hashtagcms/theme/modern -> .../themes/modern
-    THEME_ALIASES[`@hashtagcms/theme/${theme}`] = themeRoot;
-    
-    // Tailwind scan paths
-    // Scan everything in the theme folder
-    TAILWIND_CONTENT_PATHS.push(`./themes/${theme}/**/*.{vue,js,scss,blade.php}`);
-    
-    // Sass include paths
-    const stylesDir = path.join(themeRoot, 'styles');
-    if (fs.existsSync(stylesDir)) {
-        SASS_INCLUDE_PATHS.push(stylesDir);
-    }
-    
-    // Entries: modern/admin-ui-kit -> ./themes/modern/index.js
-    ENTRIES[`${theme}/admin-ui-kit`] = `./themes/${theme}/index.js`;
+  const themeRoot = path.resolve(themesDir, theme);
+  const themeStaticDir = path.resolve(themesDir, theme, 'static');
 
-    // Copy Patterns
-    // 1. Common JS (Vendors) -> dist/<theme>/js
-    if (fs.existsSync(commonJsDir)) {
-      copyPatterns.push({
-        from: commonJsDir,
-        to: path.resolve(__dirname, "dist", theme, "js"),
-        noErrorOnMissing: true
-      });
-    }
+  // Aliases: @hashtagcms/theme/modern -> .../themes/modern
+  THEME_ALIASES[`@hashtagcms/theme/${theme}`] = themeRoot;
 
-    // 2. Common CSS -> dist/<theme>/css
-    if (fs.existsSync(commonCssDir)) {
-      copyPatterns.push({
-        from: commonCssDir,
-        to: path.resolve(__dirname, "dist", theme, "css"),
-        noErrorOnMissing: true
-      });
-    }
+  // Tailwind scan paths
+  // Scan everything in the theme folder
+  TAILWIND_CONTENT_PATHS.push(`./themes/${theme}/**/*.{vue,js,scss,blade.php}`);
 
-    // 3. Common Images -> dist/<theme>/img
-    if (fs.existsSync(commonImgDir)) {
-      copyPatterns.push({
-        from: commonImgDir,
-        to: path.resolve(__dirname, "dist", theme, "img"),
-        noErrorOnMissing: true
-      });
-    }
+  // Sass include paths
+  const stylesDir = path.join(themeRoot, 'styles');
+  if (fs.existsSync(stylesDir)) {
+    SASS_INCLUDE_PATHS.push(stylesDir);
+  }
 
-    // 4. Common Fonts -> dist/<theme>/fonts
-    if (fs.existsSync(commonFontsDir)) {
-      copyPatterns.push({
-        from: commonFontsDir,
-        to: path.resolve(__dirname, "dist", theme, "fonts"),
-        noErrorOnMissing: true
-      });
-    }
+  // Entries: modern/admin-ui-kit -> ./themes/modern/index.js
+  ENTRIES[`${theme}/admin-ui-kit`] = `./themes/${theme}/index.js`;
 
-    // 5. Theme Specific Static Assets -> dist/<theme>/
-    if (fs.existsSync(themeStaticDir)) {
-      copyPatterns.push({
-        from: themeStaticDir,
-        to: path.resolve(__dirname, "dist", theme),
-        noErrorOnMissing: true
-      });
-    }
+  // Copy Patterns
+  // 1. Common JS (Vendors) -> dist/<theme>/js
+  if (fs.existsSync(commonJsDir)) {
+    copyPatterns.push({
+      from: commonJsDir,
+      to: path.resolve(__dirname, "dist", theme, "js"),
+      noErrorOnMissing: true
+    });
+  }
+
+  // 2. Common CSS -> dist/<theme>/css
+  if (fs.existsSync(commonCssDir)) {
+    copyPatterns.push({
+      from: commonCssDir,
+      to: path.resolve(__dirname, "dist", theme, "css"),
+      noErrorOnMissing: true
+    });
+  }
+
+  // 3. Common Images -> dist/<theme>/img
+  if (fs.existsSync(commonImgDir)) {
+    copyPatterns.push({
+      from: commonImgDir,
+      to: path.resolve(__dirname, "dist", theme, "img"),
+      noErrorOnMissing: true
+    });
+  }
+
+  // 4. Common Fonts -> dist/<theme>/fonts
+  if (fs.existsSync(commonFontsDir)) {
+    copyPatterns.push({
+      from: commonFontsDir,
+      to: path.resolve(__dirname, "dist", theme, "fonts"),
+      noErrorOnMissing: true
+    });
+  }
+
+  // 5. Theme Specific Static Assets -> dist/<theme>/
+  if (fs.existsSync(themeStaticDir)) {
+    copyPatterns.push({
+      from: themeStaticDir,
+      to: path.resolve(__dirname, "dist", theme),
+      noErrorOnMissing: true
+    });
+  }
 });
 
 // Helper aliases
@@ -143,8 +143,8 @@ module.exports = (env, argv) => {
         {
           test: /\.(scss|css)$/,
           use: [
-            MiniCssExtractPlugin.loader, 
-            "css-loader", 
+            MiniCssExtractPlugin.loader,
+            "css-loader",
             {
               loader: "postcss-loader",
               options: {
@@ -159,12 +159,12 @@ module.exports = (env, argv) => {
               }
             },
             {
-                loader: "sass-loader",
-                options: {
-                    sassOptions: {
-                        includePaths: SASS_INCLUDE_PATHS
-                    }
+              loader: "sass-loader",
+              options: {
+                sassOptions: {
+                  includePaths: SASS_INCLUDE_PATHS
                 }
+              }
             }
           ],
         },

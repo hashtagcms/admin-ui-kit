@@ -1,6 +1,11 @@
 @import "tailwindcss";
-@source "/Users/marghoobsuleman/www/suleman/opensourced/focused/hashtagcms-ecosystem/admin-ui-kit/themes/modern/components/**/*.vue";
-@source "/Users/marghoobsuleman/www/suleman/opensourced/focused/hashtagcms-ecosystem/admin-ui-kit/helpers/**/*.js";
+/*
+ * No @source lines here: this file is pulled in with a Sass @import, so a path in it would be
+ * read from the importing app's stylesheet, not from this package. The app that imports it
+ * lists this kit's sources itself, e.g. from resources/assets/be/modern/sass/app.scss:
+ *   @source "../../../../../node_modules/@hashtagcms/admin-ui-kit/themes/modern/**\/*.{vue,js}";
+ *   @source "../../../../../node_modules/@hashtagcms/admin-ui-kit/helpers/**\/*.js";
+ */
 
 
 /* Transitions */

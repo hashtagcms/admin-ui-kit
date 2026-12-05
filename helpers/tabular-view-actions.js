@@ -104,6 +104,8 @@ export default class TabularViewActions {
 
     /**
      * Generic handler for AJAX actions (status toggles, etc.).
+     * Sent as POST: these change data, and the server refuses a GET for them
+     * (HashtagCMS PHP 3.1.1+ answers 405). axios adds the X-CSRF-TOKEN header.
      */
     static generic(row, context) {
         const { target, proxy, showHideSpinner, isMakeFieldAsLink } = context;
@@ -111,7 +113,7 @@ export default class TabularViewActions {
         let href = target.getAttribute("href");
         if (status) href += `/${status}`;
 
-        axios.get(href).then(res => {
+        axios.post(href).then(res => {
             showHideSpinner(target, false);
             const actionProp = isMakeFieldAsLink(action);
             const icon = target.querySelector(".js_icon");
