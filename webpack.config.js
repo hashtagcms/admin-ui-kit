@@ -162,7 +162,10 @@ module.exports = (env, argv) => {
               loader: "sass-loader",
               options: {
                 sassOptions: {
-                  includePaths: SASS_INCLUDE_PATHS
+                  includePaths: SASS_INCLUDE_PATHS,
+                  // No "@charset"/BOM: newer PostCSS keeps it, and a BOM in the middle of the
+                  // bundled CSS breaks the rule that follows it (Bootstrap's :root variables).
+                  charset: false
                 }
               }
             }
