@@ -143,6 +143,7 @@ import { Fx } from "../../../helpers/fx";
 import { EventBus } from "../../../helpers/event-bus";
 import DeletePopup from "./library/modal-box.vue";
 import InfoPopup from "./info-popup.vue";
+import DeleteConfirm from "../../../helpers/delete-confirm";
 
 const props = defineProps([
   "dataHeaders",
@@ -462,6 +463,7 @@ const deleteNow = (isOk = 1) => {
   try {
     if (isOk === 1) {
       const target = currentActionItem.value;
+      DeleteConfirm.remember(preventDeleteBox.value);
       if (can("delete")) {
         rowid = "row_" + target.getAttribute("data-rowid");
         const href = target.getAttribute("href");
@@ -590,7 +592,7 @@ const getCssForRow = (fields, index) => (headings.value.length - 1 === index ? "
 const initialSetup = () => {
   highlight();
   bindAction();
-  if (showDeletePopup.value === "FALSE") {
+  if (showDeletePopup.value === "FALSE" || DeleteConfirm.isSkipped()) {
     preventDeleteBox.value = true;
   }
 };

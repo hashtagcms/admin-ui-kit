@@ -166,6 +166,7 @@ import InfoPopup from "./info-popup.vue";
 import HcCard from "../ui-kit/HcCard.vue";
 import HcAlert from "../ui-kit/HcAlert.vue";
 import TabularViewActions from "../../../helpers/tabular-view-actions";
+import DeleteConfirm from "../../../helpers/delete-confirm";
 
 const props = defineProps([
   "dataHeaders",
@@ -786,6 +787,7 @@ const deleteNow = (isOk = 1) => {
     return;
   }
 
+  DeleteConfirm.remember(preventDeleteBox.value);
   const row = findRowById(target.dataset.rowid);
   TabularViewActions.execute("delete", row, getActionContext(target));
   if (deleteBox.value) deleteBox.value.close();
@@ -865,7 +867,7 @@ const isZeroResult = () => {
 onMounted(() => {
   highlight();
   bindAction();
-  if (showDeletePopup.value === "FALSE") {
+  if (showDeletePopup.value === "FALSE" || DeleteConfirm.isSkipped()) {
     preventDeleteBox.value = true;
   }
   EventBus.on("list-view-hide-spinner", () => showHideSpinner(undefined, "false"));
