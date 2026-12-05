@@ -386,12 +386,16 @@ const syncWarning = computed(() => {
         : "NOTE: This will create a copy of this module in all available sites using the same alias.";
 });
 
+// The flags shown as checkboxes. Saved records carry 0/1, but a checkbox v-model is only ticked by
+// true, so these are turned into booleans on load (otherwise an edit shows them unticked and saves 0).
+const CHECKBOX_FIELDS = ["is_seo_module", "individual_cache", "shared", "update_inAllSites", "is_mandatory", "live_edit"];
+
 const setFormData = (data) => {
     let addEditFrm = document.querySelector("#addEditFrm");
     for (let a in data) {
         let val = data[a];
         if (typeof form[a] !== "undefined" && typeof form[a] !== "function") {
-            form[a] = val;
+            form[a] = CHECKBOX_FIELDS.includes(a) ? (val === 1 || val === true || val === "1") : val;
         }
 
         let ele = (addEditFrm && addEditFrm[a]) || document.getElementById(a);
