@@ -92,4 +92,27 @@ describe('TabularView.vue', () => {
     expect(axios.delete).toHaveBeenCalledWith('/admin/country/destroy/244');
     expect(wrapper.vm.rows.length).toBe(19); // 20 - 1
   });
+
+  it('keeps a cell from a public form inside the table', () => {
+    const payloads = [
+      '<a href="https://evil.example/login" style="position:fixed;inset:0;z-index:9999">Session expired</a>',
+      '<a href="javascript:alert(1)">x</a><img src=x onerror="alert(2)">',
+      '<svg><a xlink:href="java\tscript:alert(3)"><text>svg</text></a></svg><form action="https://evil.example"><input></form>',
+    ];
+    const wrapper = shallowMount(TabularView, {
+      props: {
+        ...props,
+        dataHeaders: JSON.stringify(['id', 'name']),
+        dataList: JSON.stringify(payloads.map((name, i) => ({ id: i + 1, name }))),
+      },
+      global: { stubs: { 'delete-popup': true, 'info-popup': true } },
+    });
+    // A title attribute holds the raw value as plain text, which is harmless; only the rendered markup counts.
+    const html = wrapper.html().replace(/title="[^"]*"/g, '');
+    expect(html).toContain('Session expired');
+    expect(html).not.toMatch(/position:\s*fixed/);
+    expect(html).not.toMatch(/javascript:alert/);
+    expect(html).not.toMatch(/onerror/);
+    expect(html).not.toContain('<form');
+  });
 });

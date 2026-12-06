@@ -276,43 +276,42 @@ const sanitizeHTML = (html) => {
   try {
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
-    
-    // Remove scripts and potentially dangerous structural elements
-    const dangerousTags = ["script", "iframe", "object", "embed", "base", "meta", "style"];
-    dangerousTags.forEach(tag => {
-      doc.querySelectorAll(tag).forEach(el => el.remove());
+
+    // Remove scripts and other elements that load code, change the page or post somewhere
+    const dangerousTags = ["script", "iframe", "frame", "object", "embed", "base", "meta", "style", "link", "form"];
+    dangerousTags.forEach((tag) => {
+      doc.querySelectorAll(tag).forEach((el) => el.remove());
     });
 
-    // Strip event handlers AND dangerous protocols in specific attributes
-    const allElements = doc.querySelectorAll("*");
-    allElements.forEach(el => {
+    doc.querySelectorAll("*").forEach((el) => {
       for (let i = el.attributes.length - 1; i >= 0; i--) {
         const attrName = el.attributes[i].name.toLowerCase();
-        const attrValue = el.attributes[i].value;
-        const normalizedValue = attrValue.toLowerCase().replace(/\s/g, ''); // catch "java script:"
-        
-        // 1. Strip ALL event handlers (onclick, onmouseover, etc.)
+        const normalizedValue = el.attributes[i].value.toLowerCase().replace(/[\s\u0000-\u001f]/g, ""); // catch "java script:"
+
+        // 1. Event handlers (onclick, onerror, ...)
         if (attrName.startsWith("on")) {
           el.removeAttribute(attrName);
-        } 
-        // 2. Strip XSS protocols from actionable attributes
-        else if (['href', 'src', 'action', 'formaction', 'data', 'xlink:href'].includes(attrName)) {
-           // EXCEPTION: Allow javascript:void(0) as it is heavily used by tabular-view action links (Details/showinfo)
-           if (normalizedValue === 'javascript:void(0)' || normalizedValue === 'javascript:void(0);') {
-             continue; // safe to keep
-           }
-           
-           if (normalizedValue.startsWith('javascript:') || normalizedValue.startsWith('data:text/html')) {
-              el.removeAttribute(attrName);
-           }
+        }
+        // 2. Script protocols in link and source attributes. javascript:void(0) stays: the action links use it.
+        else if (["href", "src", "action", "formaction", "data", "xlink:href", "srcdoc"].includes(attrName)) {
+          if (normalizedValue === "javascript:void(0)" || normalizedValue === "javascript:void(0);") {
+            continue;
+          }
+          if (attrName === "srcdoc" || /^(javascript|vbscript|data):/.test(normalizedValue)) {
+            el.removeAttribute(attrName);
+          }
+        }
+        // 3. A cell may not lift itself out of the table, for example a full-page "sign in again" overlay
+        else if (attrName === "style" && /position:(fixed|absolute|sticky)|z-index|inset/.test(normalizedValue)) {
+          el.removeAttribute(attrName);
         }
       }
     });
-    
+
     return doc.body.innerHTML;
   } catch (e) {
     console.error("Sanitization failed", e);
-    return html;
+    return "";
   }
 };
 
