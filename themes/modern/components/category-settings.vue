@@ -557,7 +557,7 @@ const makeData = () => {
   if (cats.length > 0) {
     cats.forEach(function (current) {
       let catId = current.category_id;
-      let catName = current.lang.name || current.category_name;
+      let catName = (current.lang && current.lang.name) || current.category_name || current.name;
       let tId = current.theme_id;
       let cPart = current.cache_category;
       let obj = {

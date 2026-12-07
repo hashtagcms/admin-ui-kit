@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import DeleteConfirm from '@hashtagcms/helpers/delete-confirm';
+import DeleteConfirm, { SiteSettingsDeleteConfirm } from '@hashtagcms/helpers/delete-confirm';
 
 describe('DeleteConfirm ("Don\'t ask again")', () => {
     beforeEach(() => sessionStorage.clear());
@@ -23,5 +23,21 @@ describe('DeleteConfirm ("Don\'t ask again")', () => {
         DeleteConfirm.remember(true);
         DeleteConfirm.forget();
         expect(DeleteConfirm.isSkipped()).toBe(false);
+    });
+});
+
+describe('SiteSettingsDeleteConfirm (separate from list rows)', () => {
+    beforeEach(() => sessionStorage.clear());
+
+    it('is not silenced by the list rows box', () => {
+        DeleteConfirm.remember(true);
+        expect(SiteSettingsDeleteConfirm.isSkipped()).toBe(false);
+    });
+
+    it('does not silence the list rows box', () => {
+        SiteSettingsDeleteConfirm.remember(true);
+        expect(SiteSettingsDeleteConfirm.isSkipped()).toBe(true);
+        expect(DeleteConfirm.isSkipped()).toBe(false);
+        expect(sessionStorage.getItem('hashtagcms.skipSiteSettingsDeleteConfirm')).toBe('1');
     });
 });

@@ -563,15 +563,35 @@ const setSortedFields = () => {
 };
 
 const showError = (res) => {
+  // The server answers 400/422 with { errors: { field: [..] } } and often no message: show the field
+  // errors next to their inputs, a summary by the Create button, and bring the first bad field into view.
+  res = res && typeof res === "object" ? res : {};
   errors.value = {};
-  if (res.errors) {
-    for (let i in res.errors) {
+  const messages = [];
+  if (res.errors && typeof res.errors === "object") {
+    for (const i in res.errors) {
       if (Object.prototype.hasOwnProperty.call(res.errors, i)) {
-        errors.value[i] = res.errors[i][0];
+        const msg = Array.isArray(res.errors[i]) ? res.errors[i][0] : String(res.errors[i]);
+        errors.value[i] = msg;
+        messages.push(msg);
       }
     }
   }
-  errorMessage.value = res.message;
+  errorMessage.value = res.message || messages[0] || "Could not create the module. Please check the form and try again.";
+  if (messages.length > 1) {
+    errorMessage.value += ` (and ${messages.length - 1} more)`;
+  }
+  Toast.show(instance.proxy, errorMessage.value, 5000);
+  const first = Object.keys(errors.value)[0];
+  if (first) {
+    nextTick(() => {
+      const el = document.querySelector(`[name="${first}"]`);
+      if (el && typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (typeof el.focus === "function") el.focus({ preventScroll: true });
+      }
+    });
+  }
 };
 
 const resetForm = (response) => {

@@ -1,12 +1,15 @@
 /**
- * Remembers the delete confirm's "Don't ask again" for the rest of the browser session.
+ * Remembers a delete confirm's "Don't ask again" for the rest of the browser session.
  *
  * The choice used to live only in the list component, so it was lost on every page load, every other list
  * and every list refresh, and the confirm came back. It is kept in sessionStorage: closing the browser
  * (or the tab) brings the confirm back, which is the safer default for a destructive action.
+ *
+ * Each confirm has its own key, so ticking "Don't ask again" on list rows does not also silence
+ * the Site settings "Remove selected" confirm (and the other way round).
  */
-export const DeleteConfirm = {
-    storageKey: 'hashtagcms.skipDeleteConfirm',
+export const createDeleteConfirm = (storageKey) => ({
+    storageKey,
 
     storage() {
         try {
@@ -32,6 +35,12 @@ export const DeleteConfirm = {
         const s = this.storage();
         if (s) s.removeItem(this.storageKey);
     },
-};
+});
+
+/** List rows (tabular view). */
+export const DeleteConfirm = createDeleteConfirm('hashtagcms.skipDeleteConfirm');
+
+/** Site settings > Remove selected (modules, static modules, themes, categories, properties). */
+export const SiteSettingsDeleteConfirm = createDeleteConfirm('hashtagcms.skipSiteSettingsDeleteConfirm');
 
 export default DeleteConfirm;

@@ -151,7 +151,7 @@ const saveNow = (url, data) => {
 };
 
 const doAction = (action = "add") => {
-  const currentData = action === "add" ? allData.value.data : siteData.value;
+  const currentData = action === "add" ? (allData.value.data || []).filter((c) => !isAttached(c)) : siteData.value;
   const ids = [];
   const selectedArr = [];
 
@@ -181,6 +181,9 @@ const doAction = (action = "add") => {
         postParams
       )
         .then((res) => {
+          selectedArr.forEach((current) => {
+            current.selected = false;
+          });
           if (action === "add") {
             selectedArr.forEach((current) => {
               const id = current.id;
@@ -208,7 +211,7 @@ const doAction = (action = "add") => {
 };
 
 const selectAllData = (dataType, holder) => {
-  const currentData = dataType === "table" ? allData.value.data : siteData.value;
+  const currentData = dataType === "table" ? filterData() : siteData.value;
   const selected = holder.checked;
   if (currentData && currentData.length > 0) {
     currentData.forEach((current) => {
@@ -244,15 +247,24 @@ const getLabelForSite = (data) => {
   return "";
 };
 
+// Site settings (platforms, hooks, languages...): an item already attached to the site is listed
+// on the right only, not in the Available pool as well.
+const isAttached = (current) =>
+  typeof defaultActionForSave.value !== "function" &&
+  Array.isArray(siteData.value) &&
+  siteData.value.some((c) => c.id === current.id);
+
 const filterData = () => {
   let key = searchKey.value;
+  if (!allData.value.data) return [];
+  const available = allData.value.data.filter((current) => !isAttached(current));
   if (key !== "" && key != null) {
     key = key.toLowerCase();
-    return allData.value.data.filter((current) => {
+    return available.filter((current) => {
       return getLabel(current).toLowerCase().includes(key) || current.id.toString() === key;
     });
   } else {
-    return allData.value.data;
+    return available;
   }
 };
 

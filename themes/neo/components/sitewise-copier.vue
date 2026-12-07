@@ -27,13 +27,42 @@
     >
     </SiteWiseData>
   </div>
+  <!-- Remove selected: its own confirm, separate from the list-row delete popup -->
+  <modal-box ref="removeBox" :data-show-footer="true" :data-show-modal="false" @on-close="confirmRemove">
+    <template v-slot:title>Remove from this site?</template>
+    <template v-slot:content>
+      <p class="text-danger">
+        This permanently deletes {{ pendingRemove.items.length }} {{ pendingRemove.items.length === 1 ? "record" : "records" }} from this site. It can't be undone.
+      </p>
+      <ul class="small" style="max-height: 12rem; overflow: auto">
+        <li v-for="item in pendingRemove.items.slice(0, 20)" :key="item.id">{{ getLabel(item) || ("#" + item.id) }}</li>
+        <li v-if="pendingRemove.items.length > 20">and {{ pendingRemove.items.length - 20 }} more</li>
+      </ul>
+    </template>
+    <template v-slot:footer>
+      <div class="row">
+        <div class="col-auto">
+          <div class="form-check pt-2">
+            <input id="skipSiteSettingsDeleteConfirm" v-model="skipRemoveConfirm" class="form-check-input" type="checkbox" />
+            <label class="form-check-label" for="skipSiteSettingsDeleteConfirm">Don't ask again</label>
+          </div>
+        </div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-default" @click="confirmRemove(0)">No</button>
+          <button type="button" class="btn btn-danger ms-2" @click="confirmRemove(1)">Yes, remove</button>
+        </div>
+      </div>
+    </template>
+  </modal-box>
 </template>
 
 <script setup>
-import { ref, getCurrentInstance } from "vue";
+import { ref, reactive, getCurrentInstance } from "vue";
 import AdminConfig from "../../../helpers/admin-config";
 import { Toast, Loader, SafeErrorData, SafeJsonParse } from "../../../helpers/common";
 import SiteWiseData from "./sitewise-data.vue";
+import ModalBox from "./library/modal-box.vue";
+import { SiteSettingsDeleteConfirm } from "../../../helpers/delete-confirm";
 
 const props = defineProps([
   "dataAllSites",
@@ -143,13 +172,34 @@ const actionAdd = (allDataArr, selectedData, ids) => {
     });
 };
 
-const actionRemove = (allDataArr, selectedData, ids) => {
-  const s_id = selectedData.length > 0 ? selectedData[0].site_id : null;
-  if (s_id === null) return false;
+const removeBox = ref(null);
+const skipRemoveConfirm = ref(false);
+const pendingRemove = reactive({ items: [], ids: [] });
 
+const actionRemove = (allDataArr, selectedData, ids) => {
+  if (!ids || ids.length === 0) return false;
+  pendingRemove.items = selectedData;
+  pendingRemove.ids = ids;
+  if (SiteSettingsDeleteConfirm.isSkipped()) {
+    removeNow();
+  } else if (removeBox.value) {
+    skipRemoveConfirm.value = false;
+    removeBox.value.open();
+  }
+};
+
+const confirmRemove = (isOk = 0) => {
+  if (removeBox.value) removeBox.value.close();
+  if (isOk !== 1) return;
+  SiteSettingsDeleteConfirm.remember(skipRemoveConfirm.value);
+  removeNow();
+};
+
+const removeNow = () => {
+  // Always the site being edited: the server only removes that site's own rows.
   const postData = {
-    site_id: s_id,
-    ids: ids,
+    site_id: siteId.value,
+    ids: pendingRemove.ids,
     type: currentKey.value,
   };
 
@@ -158,16 +208,25 @@ const actionRemove = (allDataArr, selectedData, ids) => {
   axios
     .post(url, postData)
     .then((response) => {
-      const data = response.data;
-      if (data.deleted === 0) {
-        Toast.show(instance.proxy, "Sorry!, Somehow it's not deleted.", 5000);
-      }
-      if (siteWiseComponent.value) {
+      const data = response.data || {};
+      const deleted = Array.isArray(data.deleted) ? data.deleted.length : Number(data.deleted || 0);
+      const skipped = Array.isArray(data.skipped) ? data.skipped : [];
+      const parts = [];
+      if (deleted > 0) parts.push(`${deleted} removed.`);
+      skipped.forEach((s) => {
+        const item = pendingRemove.items.find((i) => i.id === s.id);
+        parts.push(`Kept ${item ? getLabel(item) || "#" + s.id : "#" + s.id}: ${s.reason}`);
+      });
+      if (parts.length === 0) parts.push("Nothing was removed.");
+      Toast.show(instance.proxy, parts.join(" "), skipped.length > 0 ? 8000 : 5000);
+      if (siteWiseComponent.value && data.siteData) {
         siteWiseComponent.value.setSiteData(data.siteData);
       }
     })
     .catch((error) => {
-      console.error("actionRemove error:", SafeErrorData(error));
+      const err = SafeErrorData(error);
+      console.error("actionRemove error:", err);
+      Toast.show(instance.proxy, err?.data?.message || err?.message || "Could not remove the selected records.", 6000);
     })
     .finally(() => {
       showHdeLoader(false);
