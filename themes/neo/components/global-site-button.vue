@@ -1,6 +1,5 @@
 <template>
   <select
-    @click="init(true)"
     name="site_combo"
     class="form-select"
     id="site_combo"
@@ -30,24 +29,23 @@ const currentSite = ref(
 const supportedSite = ref(SafeJsonParse(props.dataSupportedSites, []));
 
 // Methods
-const init = (force = false) => {
+const init = () => {
+  // Show the cached list at once, then refresh it from the server: a site added since the list was cached
+  // must appear without the user clearing browser storage.
   const ls = new SecureLS();
-  const allSites = ls.get("allSites");
-
-  if (allSites.length === 0 || force === true) {
-    const siteController = AdminConfig.admin_path("site/getSitesForUsers");
-    axios
-      .get(siteController, { withCredentials: false })
-      .then((response) => {
-        sites.value = response.data;
-        ls.set("allSites", JSON.stringify(sites.value));
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  } else {
-    sites.value = SafeJsonParse(allSites, []);
+  const cached = ls.get("allSites");
+  if (cached.length > 0) {
+    sites.value = SafeJsonParse(cached, []);
   }
+  axios
+    .get(AdminConfig.admin_path("site/getSitesForUsers"), { withCredentials: false })
+    .then((response) => {
+      sites.value = response.data;
+      ls.set("allSites", JSON.stringify(sites.value));
+    })
+    .catch((error) => {
+      console.error(error);
+    });
 };
 
 const hasSites = () => sites.value != null && sites.value.length > 1;
