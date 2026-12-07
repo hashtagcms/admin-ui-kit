@@ -184,11 +184,12 @@ const layoutIcon = computed(() => {
 
 const showAddButtonBasedOnAction = computed(() => {
     const rights = userRights.value;
-    // If user has ONLY 'read' right, hide the Add button
-    if (rights.length === 1 && rights[0] === 'read') {
-        return false;
+    // "Add New" opens the edit form, so it follows the edit right (a read-only user may also hold
+    // 'download', which used to bring the button back). No rights passed at all: keep the button.
+    if (rights.length === 0) {
+        return true;
     }
-    return true;
+    return rights.indexOf('edit') !== -1;
 });
 
 const changeLayout = () => {

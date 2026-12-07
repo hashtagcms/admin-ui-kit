@@ -728,7 +728,11 @@ const saveNow = (url, data) => {
 };
 
 const saveModules = () => {
-  if (enableDisableSave() === false) return false;
+  if (enableDisableSave() === false) {
+    // Nothing was moved, added or removed: say so (the button used to do nothing, silently).
+    Toast.show(instance.proxy, "Nothing to save. Move, add or remove a module first.");
+    return false;
+  }
   const allHooks = document.querySelectorAll(".js_hook_modules");
   const datas = [];
   allHooks.forEach((current) => {

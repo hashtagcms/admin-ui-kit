@@ -506,9 +506,10 @@ const resetForm = (response) => {
     errorMessage.value = response.message;
   } else {
     errorMessage.value = "";
-    Toast.show(instance, "Saved...");
+    // Leave the message on screen for a moment: going back at once hid it, so a save looked like nothing happened.
+    Toast.show(instance, "Module has been saved successfully.");
     if (isTrue(response.isSaved)) {
-      window.location.href = response.backURL;
+        setTimeout(() => { window.location.href = response.backURL; }, 1200);
     }
   }
 };

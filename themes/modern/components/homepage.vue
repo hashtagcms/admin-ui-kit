@@ -546,7 +546,8 @@ const hasMicrosites = computed(() => microsites.value.length > 0);
 const hasPlatformMoreThanOne = computed(() => platforms.value.length > 1);
 const hasTheme = computed(() => themeInfo.value && themeInfo.value["id"]);
 const saveButtonCss = computed(() => {
-    let disabled = enableSave.value === true ? "" : " disabled";
+    // Tailwind has no ".disabled" rule, so the clean state is dimmed with utilities (it stays clickable to explain why).
+    let disabled = enableSave.value === true ? "" : " disabled opacity-50 cursor-not-allowed";
     return "btn btn-success btn-form-submit" + disabled;
 });
 const canEdit = computed(() => userRights.value.indexOf("edit") >= 0 && isModuleReadonly.value === false);
@@ -900,7 +901,11 @@ const init = () => {
 };
 
 const saveModules = () => {
-    if (enableDisableSave() === false) return false;
+    if (enableDisableSave() === false) {
+        // Nothing was moved, added or removed: say so (the button used to do nothing, silently).
+        Toast.show(instance.proxy, "Nothing to save. Move, add or remove a module first.");
+        return false;
+    }
     let postParams = {};
     
     // Use synced reactive state for final module order (reliable Source of Truth)

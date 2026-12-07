@@ -1,5 +1,5 @@
 /*!
- * HashtagCms Admin UI Kit v2.0.8
+ * HashtagCms Admin UI Kit v2.0.9
  * Copyright (c) 2026 Marghoob Suleman
  * Link: https://hashtagcms.org
  * Licensed under MIT
@@ -872,9 +872,6 @@
   }
   .max-h-40 {
     max-height: calc(var(--spacing) * 40);
-  }
-  .max-h-48 {
-    max-height: calc(var(--spacing) * 48);
   }
   .max-h-60 {
     max-height: calc(var(--spacing) * 60);
@@ -5424,5 +5421,5 @@
 .no-scrollbar[data-v-75eee3cc]::-webkit-scrollbar{display:none}.no-scrollbar[data-v-75eee3cc]{-ms-overflow-style:none;scrollbar-width:none}
 .hc-dropdown-zoom-enter-active[data-v-c621d1ac],.hc-dropdown-zoom-leave-active[data-v-c621d1ac]{transition:all .2s cubic-bezier(0.34, 1.56, 0.64, 1)}.hc-dropdown-zoom-enter-from[data-v-c621d1ac],.hc-dropdown-zoom-leave-to[data-v-c621d1ac]{opacity:0;transform:scale(0.95) translateY(-10px)}
 .hc-drawer-fade-enter-active[data-v-5d8872d7],.hc-drawer-fade-leave-active[data-v-5d8872d7]{transition:opacity .3s ease}.hc-drawer-fade-enter-from[data-v-5d8872d7],.hc-drawer-fade-leave-to[data-v-5d8872d7]{opacity:0}.hc-drawer-slide-right-enter-active[data-v-5d8872d7],.hc-drawer-slide-right-leave-active[data-v-5d8872d7]{transition:transform .4s cubic-bezier(0.34, 1.56, 0.64, 1)}.hc-drawer-slide-right-enter-from[data-v-5d8872d7],.hc-drawer-slide-right-leave-to[data-v-5d8872d7]{transform:translateX(100%)}.hc-drawer-slide-left-enter-active[data-v-5d8872d7],.hc-drawer-slide-left-leave-active[data-v-5d8872d7]{transition:transform .4s cubic-bezier(0.34, 1.56, 0.64, 1)}.hc-drawer-slide-left-enter-from[data-v-5d8872d7],.hc-drawer-slide-left-leave-to[data-v-5d8872d7]{transform:translateX(-100%)}.scrollbar-premium[data-v-5d8872d7]::-webkit-scrollbar{width:6px}.scrollbar-premium[data-v-5d8872d7]::-webkit-scrollbar-track{background:rgba(0,0,0,0)}.scrollbar-premium[data-v-5d8872d7]::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:10px}.scrollbar-premium[data-v-5d8872d7]::-webkit-scrollbar-thumb:hover{background:#cbd5e1}
-.is-dragging-active .js_delete_from_hook[data-v-1087926c],.is-dragging-active .js_delete[data-v-1087926c]{pointer-events:none !important;opacity:.3}.module-drop-eager[data-v-1087926c]{outline:2px dashed #6366f1 !important;outline-offset:-2px;background-color:rgba(99,102,241,.03)}
+.is-dragging-active .js_delete_from_hook[data-v-096f759e],.is-dragging-active .js_delete[data-v-096f759e]{pointer-events:none !important;opacity:.3}.module-drop-eager[data-v-096f759e]{outline:2px dashed #6366f1 !important;outline-offset:-2px;background-color:rgba(99,102,241,.03)}
 .no-scrollbar[data-v-a030baf4]::-webkit-scrollbar{display:none}.no-scrollbar[data-v-a030baf4]{-ms-overflow-style:none;scrollbar-width:none}
