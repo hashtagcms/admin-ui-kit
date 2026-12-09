@@ -222,7 +222,7 @@ const permissionSaveUrl = computed(() => {
 });
 
 const csrfToken = computed(() => {
-  return window.HashtagCms?.csrfToken || window.Laravel?.csrfToken;
+  return window.HashtagCms?.csrfToken;
 });
 
 // Methods

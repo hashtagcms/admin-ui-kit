@@ -169,7 +169,9 @@ const root = ref(null);
 
 // Helpers
 const getDefaultValue = (key, dv) => {
-  return window.Laravel?.htcmsAdminConfig(key) || dv;
+  // window.HashtagCms.adminConfig is printed by the admin layout (PHP and Java).
+  const value = window.HashtagCms?.adminConfig?.[key];
+  return value ?? dv;
 };
 
 // State

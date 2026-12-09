@@ -195,7 +195,7 @@ const permissionSaveUrl = computed(() => {
   return AdminConfig.admin_path(`${props.dataControllerName}/saveModulePermissions`);
 });
 
-const csrfToken = computed(() => window.HashtagCms?.csrfToken || window.Laravel?.csrfToken);
+const csrfToken = computed(() => window.HashtagCms?.csrfToken);
 
 // Methods
 const handlePaste = (data) => {

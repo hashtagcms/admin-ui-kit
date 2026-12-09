@@ -5,9 +5,9 @@ import axios from 'axios';
 import { EventBus } from '@hashtagcms/helpers/event-bus';
 import countryData from '../../../../tests/shared/fake-data/country-index.json';
 
-// Mock window.Laravel
-window.Laravel = {
-  htcmsAdminConfig: vi.fn(() => null)
+// Mock the admin config the layout prints
+window.HashtagCms = {
+  adminConfig: {}
 };
 
 // Mocks

@@ -3,9 +3,9 @@ import App from './App.vue';
 import router from './router';
 import './style.css';
 
-// Mock window.Laravel
-window.Laravel = {
-  htcmsAdminConfig: (key) => null,
+// Mock the globals the admin layout prints
+window.HashtagCms = {
+  adminConfig: {},
   csrfToken: 'test-token'
 };
 

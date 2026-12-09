@@ -199,7 +199,9 @@ const moreActions = ref(SafeJsonParse(props.dataMoreActionFields, []));
 
 // Helper for default values
 const getDefaultValue = (key, dv) => {
-  return window.Laravel?.htcmsAdminConfig?.(key) || dv;
+  // window.HashtagCms.adminConfig is printed by the admin layout (PHP and Java).
+  const value = window.HashtagCms?.adminConfig?.[key];
+  return value ?? dv;
 };
 
 const actionAjaxList = SafeJsonParse(props.dataActionAsAjax, getDefaultValue("action_as_ajax", []));

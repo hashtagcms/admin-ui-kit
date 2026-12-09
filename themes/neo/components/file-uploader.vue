@@ -169,7 +169,7 @@ const uploadNow = () => {
   // keep only text from the accepted file types and accepted file type can be any input
   formData.append("mediaType", acceptFileType.value.replace(/[^a-zA-Z,]/g, ""));
 
-  formData.append("_csrf", window.HashtagCms?.csrfToken || window.Laravel?.csrfToken);
+  formData.append("_csrf", window.HashtagCms?.csrfToken);
 
   axios
     .post(url, formData, {

@@ -5,12 +5,9 @@ import countryData from '../../../../tests/shared/fake-data/country-index.json';
 
 vi.mock('axios');
 
-// Mock window.Laravel
-global.window.Laravel = {
-    htcmsAdminConfig: vi.fn((key) => {
-        if (key === "action_as_ajax") return [];
-        return null;
-    })
+// Mock the admin config the layout prints
+global.window.HashtagCms = {
+    adminConfig: { action_as_ajax: [] }
 };
 
 describe('Modern: TabularView.vue', () => {
