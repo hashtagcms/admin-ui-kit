@@ -92,7 +92,7 @@
     <div class="flex-shrink-0 p-4 mt-auto">
       <div :class="['bg-gray-800/50 backdrop-blur-sm rounded-lg border border-white/5 group cursor-pointer hover:bg-gray-800 transition-all overflow-hidden', isCollapsed ? 'p-3 text-center' : 'p-5']">
           <a :href="linkForHashtag" target="_blank" class="flex flex-col">
-                <span :class="['font-black text-white tracking-widest uppercase', isCollapsed ? 'text-[8px]' : 'text-xs']">H<span v-show="!isCollapsed">ashtagCms</span></span>
+                <span :class="['font-black text-white tracking-widest uppercase', isCollapsed ? 'text-[8px]' : 'text-xs']">{{ productName.charAt(0) }}<span v-show="!isCollapsed">{{ productName.slice(1) }}</span></span>
                 <span v-show="!isCollapsed" class="text-[9px] font-black text-blue-400/80 uppercase mt-1">Version {{ dataHashtagcmsVersion }}</span>
           </a>
       </div>
@@ -161,7 +161,11 @@ const props = defineProps([
   "dataList",
   "dataControllerName",
   "dataHashtagcmsVersion",
+  // Product name in the sidebar footer, e.g. "HashtagCMS Java"; blank keeps "HashtagCms".
+  "dataHashtagcmsName",
 ]);
+
+const productName = computed(() => (props.dataHashtagcmsName || "").trim() || "HashtagCms");
 
 const allData = ref(SafeJsonParse(props.dataList, []));
 const expandedMenus = ref([]);

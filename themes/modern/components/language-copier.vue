@@ -68,6 +68,8 @@
           <div class="px-2 text-[11px] text-red-500 font-bold" v-if="errors.tables">{{ errors.tables }}</div>
         </div>
 
+        <RunModeChoice v-model="runMode" :info="runModeInfo" what="copy" />
+
         <div class="space-y-4 pt-4">
           <div v-show="typeof errorMessage === 'string' && errorMessage !== ''" class="bg-red-50 text-red-700 px-6 py-4 rounded-xl border border-red-100 text-sm font-black flex items-center gap-3 animate-shake shadow-sm">
              <i class="fa fa-exclamation-triangle"></i> {{ errorMessage }}
@@ -98,8 +100,13 @@ import { ref, reactive, getCurrentInstance } from "vue";
 import AdminConfig from "../../../helpers/admin-config";
 import Form from "../../../helpers/form";
 import { Toast, SafeJsonParse } from "../../../helpers/common";
+import RunModeChoice from "./run-mode-choice.vue";
 
-const props = defineProps(["dataLanguages", "dataLanguageTables"]);
+const props = defineProps(["dataLanguages", "dataLanguageTables", "dataRunMode"]);
+
+// Queue state from the server (PHP); without it no choice is shown.
+const runModeInfo = SafeJsonParse(props.dataRunMode, null);
+const runMode = ref((runModeInfo && runModeInfo.chosen) || "auto");
 const instance = getCurrentInstance();
 
 const languages = ref(SafeJsonParse(props.dataLanguages, []));
@@ -109,6 +116,7 @@ const form = reactive(new Form({
   tables: [],
   sourceLang: "",
   targetLang: "",
+  runMode: "",
 }));
 const errors = reactive({});
 const saveUrl = "language/translateNow";
@@ -148,6 +156,7 @@ const onSuccess = (response) => {
 
 const saveNow = () => {
   let url = AdminConfig.admin_path(saveUrl);
+  form.runMode = runModeInfo ? runMode.value : "";
 
   form
     .post(url)

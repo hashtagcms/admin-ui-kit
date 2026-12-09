@@ -71,6 +71,7 @@
             <div class="text text-danger">{{ errors.tables }}</div>
           </div>
         </div>
+        <RunModeChoice v-model="runMode" :info="runModeInfo" what="copy" />
         <div class="row">
           <div
             class="alert alert-danger"
@@ -102,8 +103,13 @@ import { ref, reactive, getCurrentInstance } from "vue";
 import AdminConfig from "../../../helpers/admin-config";
 import Form from "../../../helpers/form";
 import { Toast, SafeJsonParse } from "../../../helpers/common";
+import RunModeChoice from "./run-mode-choice.vue";
 
-const props = defineProps(["dataLanguages", "dataLanguageTables"]);
+const props = defineProps(["dataLanguages", "dataLanguageTables", "dataRunMode"]);
+
+// Queue state from the server (PHP); without it no choice is shown.
+const runModeInfo = SafeJsonParse(props.dataRunMode, null);
+const runMode = ref((runModeInfo && runModeInfo.chosen) || "auto");
 
 const instance = getCurrentInstance();
 
@@ -116,6 +122,7 @@ const form = reactive(
     tables: [],
     sourceLang: "",
     targetLang: "",
+    runMode: "",
   })
 );
 const errors = reactive({});
@@ -157,6 +164,7 @@ const onSuccess = (response) => {
 
 const saveNow = () => {
   const url = AdminConfig.admin_path(saveUrl.value);
+  form.runMode = runModeInfo ? runMode.value : "";
   form
     .post(url)
     .then((response) => onSuccess(response))

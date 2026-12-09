@@ -1,5 +1,5 @@
 /*!
- * HashtagCms Admin UI Kit v2.0.9
+ * HashtagCms Admin UI Kit v2.0.10
  * Copyright (c) 2026 Marghoob Suleman
  * Link: https://hashtagcms.org
  * Licensed under MIT
@@ -2701,6 +2701,9 @@
   }
   .text-green-600 {
     color: var(--color-green-600);
+  }
+  .text-green-700 {
+    color: var(--color-green-700);
   }
   .text-indigo-50 {
     color: var(--color-indigo-50);

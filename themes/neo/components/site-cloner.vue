@@ -30,6 +30,7 @@
       <div class="form-group">
         <div class="col-sm-2">&nbsp;</div>
         <div class="col-sm-4">
+          <RunModeChoice v-model="runMode" :info="runModeInfo" what="clone" />
           <div
             v-show="errorMsg != '' && !isLoading"
             class="alert alert-danger text-center"
@@ -66,8 +67,13 @@
 import { ref, computed } from "vue";
 import AdminConfig from "../../../helpers/admin-config";
 import { SafeJsonParse } from "../../../helpers/common";
+import RunModeChoice from "./run-mode-choice.vue";
 
-const props = defineProps(["dataAllSites"]);
+const props = defineProps(["dataAllSites", "dataRunMode"]);
+
+// Queue state from the server (PHP); without it no choice is shown.
+const runModeInfo = SafeJsonParse(props.dataRunMode, null);
+const runMode = ref((runModeInfo && runModeInfo.chosen) || "auto");
 
 // State
 const allSites = ref(SafeJsonParse(props.dataAllSites, []));
@@ -104,6 +110,9 @@ const cloneSite = () => {
     sourceSiteId: sourceSiteId.value,
     tagetSiteId: targetSiteId.value,
   };
+  if (runModeInfo) {
+    postData.runMode = runMode.value;
+  }
 
   const url = AdminConfig.admin_path("site/cloneSite");
   axios

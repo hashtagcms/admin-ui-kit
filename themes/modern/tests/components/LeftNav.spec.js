@@ -34,4 +34,10 @@ describe('Modern: LeftNav.vue', () => {
     const childUl = wrapper.find('ul.js_child');
     expect(childUl.exists()).toBe(true);
   });
+  it('shows the product name it is given, HashtagCms by default', () => {
+    expect(shallowMount(LeftNav, { props }).text()).toContain('HashtagCms');
+    const java = shallowMount(LeftNav, { props: { ...props, dataHashtagcmsName: 'HashtagCMS Java' } });
+    expect(java.text()).toContain('HashtagCMS Java');
+    expect(java.text()).toContain('Version 1.0.0');
+  });
 });
